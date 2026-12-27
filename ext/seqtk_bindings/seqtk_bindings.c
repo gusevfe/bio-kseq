@@ -22,10 +22,16 @@ typedef struct {
   gzFile fp;
 } Kseq_Wrapper;
 
+static const rb_data_type_t kseq_type = {
+  .wrap_struct_name = "kseq",
+  .function = {.dfree = kseq_wrapper_deallocate},
+  .flags = RUBY_TYPED_FREE_IMMEDIATELY
+};
+
 #define kseq_wrapper_field(NAME) \
   static VALUE kseq_wrapper_ ## NAME(VALUE self) { \
     Kseq_Wrapper *w; \
-    Data_Get_Struct(self, Kseq_Wrapper, w);\
+    TypedData_Get_Struct(self, Kseq_Wrapper, &kseq_type, w);\
     if (w->seq->NAME.l) \
       return rb_str_new2(w->seq->NAME.s);\
     else \
@@ -37,7 +43,7 @@ kseq_wrapper_field(comment);
 kseq_wrapper_field(seq);
 kseq_wrapper_field(qual);
 
-void Init_seqtk_bindings() {
+void Init_seqtk_bindings(void) {
   mBio = rb_define_module("Bio");
   cKseq = rb_define_class_under(mBio, "Kseq", rb_cObject);
   rb_define_alloc_func(cKseq, kseq_wrapper_allocate);
@@ -53,7 +59,7 @@ void Init_seqtk_bindings() {
 static VALUE kseq_wrapper_allocate(VALUE klass) {
   Kseq_Wrapper *w = malloc(sizeof(Kseq_Wrapper));
 
-  return Data_Wrap_Struct(klass, NULL, kseq_wrapper_deallocate, w);
+  return TypedData_Wrap_Struct(klass, &kseq_type, w);
 }
 
 static void kseq_wrapper_deallocate(void *p)
@@ -69,7 +75,7 @@ static VALUE kseq_wrapper_read(VALUE self) {
   int r;
   Kseq_Wrapper *w;
 
-  Data_Get_Struct(self, Kseq_Wrapper, w);
+  TypedData_Get_Struct(self, Kseq_Wrapper, &kseq_type, w);
   r = kseq_read(w->seq);
 
   return r >= 0 ? Qtrue : Qfalse;
@@ -78,7 +84,7 @@ static VALUE kseq_wrapper_read(VALUE self) {
 static VALUE kseq_wrapper_initialize(VALUE self, VALUE value) {
   Kseq_Wrapper *w;
 
-  Data_Get_Struct(self, Kseq_Wrapper, w);
+  TypedData_Get_Struct(self, Kseq_Wrapper, &kseq_type, w);
   w->from_io = 0;
 
   switch (TYPE(value)) {

@@ -12,6 +12,7 @@ Gem::Specification.new do |spec|
   spec.description   = %q{A fast FASTA/FASTQ parser based on kseq.h by Heng Li}
   spec.homepage      = "https://github.com/gusevfe/bio-kseq"
   spec.license       = "MIT"
+  spec.required_ruby_version = '>= 1.9.2'
 
   spec.files         = `git ls-files -z`.split("\x0") - ["timing.rb"]
   spec.files         << "ext/seqtk_bindings/seqtk/kseq.h"
