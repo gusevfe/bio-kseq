@@ -43,7 +43,7 @@ kseq_wrapper_field(comment);
 kseq_wrapper_field(seq);
 kseq_wrapper_field(qual);
 
-void Init_seqtk_bindings() {
+void Init_seqtk_bindings(void) {
   mBio = rb_define_module("Bio");
   cKseq = rb_define_class_under(mBio, "Kseq", rb_cObject);
   rb_define_alloc_func(cKseq, kseq_wrapper_allocate);
